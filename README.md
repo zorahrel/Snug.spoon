@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="#install">Install</a> &nbsp;·&nbsp; <a href="#what-one-press-does">What it does</a> &nbsp;·&nbsp; <a href="#options">Options</a> &nbsp;·&nbsp; <a href="#how-it-works">How it works</a>
+  <a href="#install">Install</a> &nbsp;·&nbsp; <a href="#what-one-press-does">What it does</a> &nbsp;·&nbsp; <a href="#awkward-cases-all-tested">Awkward cases</a> &nbsp;·&nbsp; <a href="#options">Options</a> &nbsp;·&nbsp; <a href="#how-it-works">How it works</a>
 </p>
 
 <p align="center">
@@ -44,7 +44,31 @@ go side by side, nudge it down and they stack.
 **Safe to press twice.** A tidy layout stays exactly as it is.
 
 **Respects stubborn apps.** If an app refuses a size (a minimum height, the Terminal character
-grid), Snug leaves that window as it is and fits the others around it.
+grid), Snug leaves that window as it is and fits the others around it. It remembers each app's
+minimum size, and when the minimums cannot stand side by side, columns stack instead of overlapping.
+
+**Keeps windows on their display.** A window you drag to the other display stays there, even when
+most of it still hangs over the one it came from.
+
+## Awkward cases, all tested
+
+Every animation below is a test in [`test/awkward.lua`](test/awkward.lua). It runs the real
+`init.lua` on a fake two display Mac ([`test/fakemac.lua`](test/fakemac.lua)) that copies what
+macOS really does: a dragged window belongs to the display it was dropped on even when most of it
+still lies on the other one, a window pushed across the edge through Accessibility gets handed to
+the other display, apps refuse sizes below their minimum and Terminal snaps to its character grid.
+Each case checks that every window ends on the display you put it on, nothing hides under another
+window or hangs off a display, no step of the tidy hangs a window over the other display, a small
+window that was on top stays on top, and a second press moves nothing.
+
+<table>
+<tr><td width="50%" valign="top"><img src="docs/cases/01.gif" alt="Dragged up to the monitor and dropped low, most of it still over the laptop"><br><sub>1. Dragged up to the monitor and dropped low, most of it still over the laptop</sub></td><td width="50%" valign="top"><img src="docs/cases/02.gif" alt="Dragged up to the monitor and dropped high, next to a window already there"><br><sub>2. Dragged up to the monitor and dropped high, next to a window already there</sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/cases/03.gif" alt="Dragged down from the monitor to the laptop"><br><sub>3. Dragged down from the monitor to the laptop</sub></td><td width="50%" valign="top"><img src="docs/cases/04.gif" alt="A window wider than the laptop, dragged down from the monitor"><br><sub>4. A window wider than the laptop, dragged down from the monitor</sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/cases/05.gif" alt="Four apps on the laptop, three refuse to shrink: columns stack instead of overlapping"><br><sub>5. Four apps on the laptop, three refuse to shrink: columns stack instead of overlapping</sub></td><td width="50%" valign="top"><img src="docs/cases/06.gif" alt="A chat that will not go below 500 tall, stacked with two terminals"><br><sub>6. A chat that will not go below 500 tall, stacked with two terminals</sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/cases/07.gif" alt="Terminals that snap to their character grid, side by side"><br><sub>7. Terminals that snap to their character grid, side by side</sub></td><td width="50%" valign="top"><img src="docs/cases/08.gif" alt="A small window in front stays on top instead of being buried"><br><sub>8. A small window in front stays on top instead of being buried</sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/cases/09.gif" alt="Two windows dropped exactly on top of each other on the monitor"><br><sub>9. Two windows dropped exactly on top of each other on the monitor</sub></td><td width="50%" valign="top"><img src="docs/cases/10.gif" alt="Laptop only: three windows piled up"><br><sub>10. Laptop only: three windows piled up</sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/cases/11.gif" alt="More apps than the laptop can hold at their minimum size: they overlap as little as possible"><br><sub>11. More apps than the laptop can hold at their minimum size: they overlap as little as possible</sub></td><td width="50%" valign="top"><img src="docs/cases/12.gif" alt="A window left hanging off the bottom of the monitor"><br><sub>12. A window left hanging off the bottom of the monitor</sub></td></tr>
+</table>
 
 ## Why another window tool
 
@@ -104,7 +128,8 @@ tested without a Mac. For each screen:
 5. One more snap pass, so the edges created in step 4 land on clean fractions too.
 
 ```sh
-lua test/spec.lua
+lua test/spec.lua       # the algorithm, one screen at a time
+lua test/awkward.lua    # the real Spoon on a fake two display Mac
 ```
 
 Every case checks the expected layout, no overlaps, nothing off screen, and that a second press
