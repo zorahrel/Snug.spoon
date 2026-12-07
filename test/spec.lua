@@ -125,5 +125,31 @@ do
   if got == want then print(string.format("ok   %2d  A window that refuses to shrink keeps its size, the other fits around it", #cases))
   else failed = failed + 1; print(string.format("FAIL %2d  rigid window\n      got      %s\n      expected %s", #cases, got, want)) end
 end
+-- Your laptop on 7/12: four apps, three of them with a minimum size (Discord 800x500, Topics
+-- 800x600, Spotify 336 wide) that cannot all stand side by side in 1728 points. Before, Topics covered the Terminal and Spotify
+-- went off screen. Now the narrow columns stack, nothing overlaps, and a second press changes nothing.
+do
+  local wins = { { id = "Terminal", x = 864, y = 33, w = 163, h = 1071 }, { id = "Discord", x = 0, y = 33, w = 864, h = 1084, minW = 800, minH = 500 },
+                 { id = "Spotify", x = 1688, y = 33, w = 336, h = 1084, minW = 336 },
+                 { id = "Topics", x = 928, y = 33, w = 800, h = 1084, minW = 800, minH = 600 } }
+  local plan = core.planScreen(LAP, wins)
+  local got = table.concat(fmt(plan), " | ")
+  local want = "Discord 0,33 864x1084 | Spotify 864,875 864x242 | Terminal 864,33 864x242 | Topics 864,275 864x600"
+  local known = {}
+  for _, w in ipairs(wins) do known[w.id] = w end
+  local again = {}
+  for i = #plan, 1, -1 do
+    local p = plan[i]
+    again[#again + 1] = { id = p.id, x = p.x, y = p.y, w = p.w, h = p.h, minW = known[p.id].minW, minH = known[p.id].minH }
+  end
+  local second = table.concat(fmt(core.planScreen(LAP, again)), " | ")
+  cases[#cases + 1] = true
+  if got == want and second == got then
+    print(string.format("ok   %2d  Apps with a minimum width that do not fit side by side stack instead of overlapping", #cases))
+  else
+    failed = failed + 1
+    print(string.format("FAIL %2d  minimum widths\n      got      %s\n      expected %s\n      second   %s", #cases, got, want, second))
+  end
+end
 print(string.format("\n%d/%d passed", #cases - failed, #cases))
 os.exit(failed == 0 and 0 or 1)
