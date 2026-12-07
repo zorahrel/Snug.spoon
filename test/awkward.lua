@@ -54,10 +54,15 @@ local cases = {
       W(TERM, "Terminal 1", -829, -1410, 1100, 1400), W(TERM, "Terminal 2", 200, -1400, 1300, 1390),
       W(TERM, "Terminal 3", 1400, -1410, 1211, 1410) },
     {}, { ["Terminal 1"] = "monitor", ["Terminal 2"] = "monitor", ["Terminal 3"] = "monitor" } },
-  { "A small window in front stays on top instead of being buried", { BIG, LAP }, {
-      app("Notes", "Notes", 0, 33, 1728, 1084), W(TERM, "Mini terminal", 258, -1388, 580, 385), app("Safari", "Safari", -829, -1410, 1720, 1410),
+  { "Two small terminals on the big monitor, as pressed on 7/12 at 19:34: tidied, not left floating", { BIG, LAP }, {
+      W(TERM, "Terminal 1", 873, -740, 587, 595), W(TERM, "Terminal 2", 546, -1274, 580, 385),
+      app("Discord", "Discord", 752, -1258, 1728, 1084, { minW = 800, minH = 500 }),
+      app("Topics", "Topics", -829, -1410, 2125, 1410, { minW = 800, minH = 600 }) },
+    {}, { ["Terminal 1"] = "monitor", ["Terminal 2"] = "monitor" }, { tidied = { "Terminal 1", "Terminal 2" } } },
+  { "A picture in picture window in front stays on top instead of being buried", { BIG, LAP }, {
+      app("Notes", "Notes", 0, 33, 1728, 1084), app("Video", "Picture in picture", 258, -1388, 320, 180), app("Safari", "Safari", -829, -1410, 1720, 1410),
       W(TERM, "Terminal 1", 891, -1410, 1720, 1410) },
-    {}, { ["Mini terminal"] = "monitor" } },
+    {}, { ["Picture in picture"] = "monitor" } },
   { "Two windows dropped exactly on top of each other on the monitor", { BIG, LAP }, {
       app("Docs", "Docs", 200, 200, 900, 700), app("Remote", "Remote", 300, 250, 900, 700),
       app("Editor", "Editor", -829, -1410, 1146, 1410), app("Terminal", "Terminal", 1463, -1410, 1148, 1410) },
@@ -93,9 +98,9 @@ local function snapshot(world)
   return out
 end
 local function zorder(world) local t = {} for i, win in ipairs(world.z) do t[win.title] = i end return t end
--- windows under 8% of their display (palettes, a mini terminal) are left alone by Snug and may
+-- windows under 2% of their display (palettes, picture in picture) are left alone by Snug and may
 -- float over others; they only must not end up buried
-local function small(win) local s = win.display.f return win.f.w * win.f.h < 0.08 * s.w * s.h end
+local function small(win) local s = win.display.f return win.f.w * win.f.h < 0.02 * s.w * s.h end
 local function covered(world, win, evenSmall)
   for _, o in ipairs(world.z) do
     if o == win then return false end
@@ -139,6 +144,13 @@ local function run(c)
     end
     local by = covered(world, win)
     if by and not opts.overlapOk then problems[#problems + 1] = win.title .. " is under " .. by end
+  end
+  for _, t in ipairs(opts.tidied or {}) do
+    local d, w = nil, byTitle[t]
+    for _, x in ipairs(dropped) do if x.id == t then d = x end end
+    if math.abs(d.x - w.f.x) + math.abs(d.y - w.f.y) + math.abs(d.w - w.f.w) + math.abs(d.h - w.f.h) < 4 then
+      problems[#problems + 1] = t .. " was left floating where it was"
+    end
   end
   for _, win in ipairs(opts.overlapOk and {} or onTop) do
     local by = covered(world, win, true)

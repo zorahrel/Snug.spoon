@@ -106,7 +106,7 @@ spoon.Snug.raise = true                        -- bring tidied windows to the fr
 spoon.Snug.filter = function(win)              -- leave some windows alone
   return win:application():name() ~= "Finder"
 end
-spoon.Snug.options.minArea = 0.05              -- ignore windows under 5% of the screen (default 8%)
+spoon.Snug.options.minArea = 0.05              -- ignore windows under 5% of the screen (default 2%)
 spoon.Snug.options.fractions = { 0, 1/2, 1 }   -- snap to halves only
 ```
 
