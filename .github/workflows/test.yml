@@ -1,0 +1,9 @@
+name: test
+on: [push, pull_request]
+jobs:
+  spec:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y lua5.4
+      - run: lua5.4 test/spec.lua
