@@ -20,20 +20,22 @@ local core = dofile(hs.spoons.resourcePath("core.lua"))
 
 --- Snug.options
 --- Variable
---- Tuning, see `core.lua` for every key. Example: `spoon.Snug.options.minArea = 0.05`
+--- Table of tuning options. Every key and its default is listed at the top of `core.lua`. Example: `spoon.Snug.options.minArea = 0.05`
 obj.options = {}
 
 --- Snug.filter
 --- Variable
---- `function(win) -> boolean`. Return false to leave a window alone. Default: every standard,
---- visible, non full screen window.
+--- Optional function that receives an `hs.window` and returns false to leave it alone. Default nil: every standard, visible, non full screen window is tidied.
 obj.filter = nil
 
 --- Snug.raise
 --- Variable
---- Bring every tidied window to the front, then give focus back to the one you were using. Default true.
+--- Boolean. If true (default), tidied windows are brought to the front and focus goes back to the window you were using.
 obj.raise = true
 
+--- Snug.logger
+--- Variable
+--- Logger object used within the Spoon.
 obj.logger = hs.logger.new("Snug")
 
 local function managed(self, w)
@@ -53,7 +55,13 @@ end
 
 --- Snug:plan([rigid]) -> table
 --- Method
---- What `tidy()` would do, without moving anything. Returns `{ {win, rect}, ... }`, back-most first.
+--- Computes what `tidy()` would do, without moving anything.
+---
+--- Parameters:
+---  * rigid - An optional set of window ids that must keep their size
+---
+--- Returns:
+---  * A table of `{ hs.window, hs.geometry rect }` pairs, back-most window first
 function obj:plan(rigid)
   local byScreen, order = {}, {}
   for _, w in ipairs(hs.window.orderedWindows()) do
@@ -80,9 +88,15 @@ function obj:plan(rigid)
   return plan
 end
 
---- Snug:tidy()
+--- Snug:tidy() -> Snug
 --- Method
---- Tidy every window on every screen.
+--- Tidies every window on every screen, then brings them to the front.
+---
+--- Parameters:
+---  * None
+---
+--- Returns:
+---  * The Snug object
 function obj:tidy()
   local current = hs.window.focusedWindow()
   local saved = hs.window.animationDuration
@@ -113,7 +127,16 @@ end
 
 --- Snug:dryRun() -> string
 --- Method
---- A readable list of what `tidy()` would move. From a terminal: `hs -c 'print(spoon.Snug:dryRun())'`
+--- Describes what `tidy()` would move, without moving anything.
+---
+--- Parameters:
+---  * None
+---
+--- Returns:
+---  * A string with one line per window: where it is and where it would go
+---
+--- Notes:
+---  * From a terminal: `hs -c 'print(spoon.Snug:dryRun())'` (needs `require("hs.ipc")`)
 function obj:dryRun()
   local lines = {}
   for _, p in ipairs(self:plan()) do
@@ -125,9 +148,15 @@ function obj:dryRun()
   return table.concat(lines, "\n")
 end
 
---- Snug:bindHotkeys(mapping)
+--- Snug:bindHotkeys(mapping) -> Snug
 --- Method
---- `spoon.Snug:bindHotkeys({ tidy = { {"ctrl", "alt", "cmd"}, "space" } })`
+--- Binds hotkeys for Snug.
+---
+--- Parameters:
+---  * mapping - A table with a `tidy` key, e.g. `{ tidy = { {"ctrl", "alt", "cmd"}, "space" } }`
+---
+--- Returns:
+---  * The Snug object
 function obj:bindHotkeys(mapping)
   hs.spoons.bindHotkeysToSpec({ tidy = function() self:tidy() end }, mapping)
   return self
