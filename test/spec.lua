@@ -114,5 +114,16 @@ for n, c in ipairs(cases) do
     for _, p in ipairs(problems) do print("      " .. p) end
   end
 end
+-- A window whose app refused a smaller size keeps it and stays on screen; the others fit around it.
+do
+  local S = { x = 0, y = 0, w = 1200, h = 800 }
+  local plan = core.planScreen(S, { { id = "Movable", x = 0, y = 0, w = 600, h = 800 },
+                                    { id = "Rigid", x = 500, y = 0, w = 700, h = 800 } }, { Rigid = true })
+  local got = table.concat(fmt(plan), " | ")
+  local want = "Movable 0,0 500x800 | Rigid 500,0 700x800"
+  cases[#cases + 1] = true
+  if got == want then print(string.format("ok   %2d  A window that refuses to shrink keeps its size, the other fits around it", #cases))
+  else failed = failed + 1; print(string.format("FAIL %2d  rigid window\n      got      %s\n      expected %s", #cases, got, want)) end
+end
 print(string.format("\n%d/%d passed", #cases - failed, #cases))
 os.exit(failed == 0 and 0 or 1)
