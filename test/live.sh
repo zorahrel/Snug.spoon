@@ -71,10 +71,7 @@ end
 
 # --- preflight: a locked screen hides every window from Accessibility, and nothing can be tested --
 if ioreg -n Root -d1 -a | grep -A1 CGSSessionScreenIsLocked | grep -q true; then echo "STOP: screen locked"; exit 75; fi
-# a screensaver or a sleeping display eats the first mouse event: wake it with a small move first
 guard() { "$@"; local rc=$?; if [ $rc = 75 ]; then echo "STOP: someone is using the Mac"; exit 75; fi; return $rc; }
-guard $CLICK m:+1,+0 w:300 m:-1,+0 w:1500
-if pgrep -q -x ScreenSaverEngine || pgrep -q -f legacyScreenSaver; then echo "STOP: screensaver still running"; exit 75; fi
 [ "$(hsx 'print(#hs.window.orderedWindows())')" -gt 0 ] || { echo "STOP: no windows visible to Hammerspoon"; exit 75; }
 
 # --- setup ----------------------------------------------------------------------------------------
@@ -131,7 +128,12 @@ check() { # name expectedScreen(big|laptop) window
 }
 
 # --- scenarios ------------------------------------------------------------------------------------
-setlap() { hsx "snugT.test($1):setFrame(hs.geometry.rect($2, $3, $4, $5), 0)" >/dev/null; sleep 0.4; }
+# A screensaver or a sleeping display eats the first mouse event: wake it with a small move. It
+# goes here, right before the first drag: the mouse guard lets a run continue only while its calls
+# come less than 10 s apart (14:23 on 7/12 the setup took longer and the guard stopped the run).
+guard $CLICK m:+1,+0 w:300 m:-1,+0 w:1500
+if pgrep -q -x ScreenSaverEngine || pgrep -q -f legacyScreenSaver; then echo "STOP: screensaver still running"; exit 75; fi
+setlap() { guard $CLICK w:1; hsx "snugT.test($1):setFrame(hs.geometry.rect($2, $3, $4, $5), 0)" >/dev/null; sleep 0.4; }
 
 # 1. laptop -> big, dropped low: most of the frame still over the laptop
 setlap 1 200 200 800 900

@@ -70,6 +70,15 @@ local cases = {
       W(TOPICS, "Topics", 0, 33, 1728, 1084), W(DISCORD, "Discord", 100, 60, 1500, 1000),
       W(TOPICS, "Topics 2", 200, 90, 1400, 1000, { bundle = "Topics2" }), W(DISCORD, "Discord 2", 300, 120, 1400, 990, { bundle = "Discord2" }) },
     {}, { Topics = "laptop", Discord = "laptop" }, { overlapOk = true } },
+  { "Eleven windows on the laptop, as pressed on 7/12 at 13:02: all of them visible", { BIG, LAP }, {
+      W(TERM, "Terminal 1", 1089, 144, 580, 385), W(TERM, "Terminal 2", 122, 473, 580, 385),
+      W(TERM, "Terminal 3", 93, 444, 580, 385), W(TERM, "Terminal 4", 35, 386, 580, 385), W(TERM, "Terminal 5", 35, 386, 580, 385),
+      W(SPOTIFY, "Spotify web", 0, 33, 1728, 1064), app("Mail", "Mail", 0, 34, 1728, 1084, { minW = 910 }),
+      app("Spotify", "Spotify", 0, 33, 1728, 1084, { bundle = "com.spotify.client", minW = 800, minH = 600 }),
+      app("Topics", "Topics", 31, -1410, 2340, 1410), app("Chrome", "Chrome", 22, 55, 1200, 1040),
+      app("Safari", "Safari", 0, 33, 1720, 1084, { minW = 574 }) },
+    {}, { Topics = "monitor", Mail = "laptop", Safari = "laptop" }, { learned = {
+      Safari = { w = 574 }, Spotify = { w = 336 }, Mail = { w = 910 }, ["com.spotify.client"] = { w = 800, h = 600 } } } },
   { "A window left hanging off the bottom of the monitor", { BIG, LAP }, {
       app("Safari", "Safari", -500, -900, 1600, 1000, { display = "monitor" }),
       app("Editor", "Editor", 1700, -1410, 911, 1410) },
@@ -106,6 +115,7 @@ local function run(c)
   -- open back-most first, so the first listed ends in front
   local byTitle = {}
   for i = #wins, 1, -1 do byTitle[wins[i].title] = world.open(wins[i]) end
+  if opts.learned then world.settings["Snug.minimumSizes"] = opts.learned end
   local snug = fake.loadSnug(world, ROOT)
   local start = snapshot(world)
   for _, d in ipairs(drags) do world.drag(byTitle[d[1]], d[2], d[3]) end
